@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 320px;
+      min-height: 400px;
+      background: #000;
+      color: #00ff41;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .header {
+      padding: 16px;
+      border-bottom: 1px solid rgba(0,255,65,0.15);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header svg { flex-shrink: 0; }
+    .header h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .header .version {
+      font-size: 9px;
+      color: #008f11;
+      margin-left: auto;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1px;
+      background: rgba(0,255,65,0.1);
+      margin: 12px;
+      border: 1px solid rgba(0,255,65,0.15);
+    }
+    .stat {
+      background: #000;
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #00ff41;
+    }
+    .stat-label {
+      font-size: 9px;
+      color: #008f11;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 2px;
+    }
+    .section {
+      padding: 12px 16px;
+      border-top: 1px solid rgba(0,255,65,0.08);
+    }
+    .section-title {
+      font-size: 10px;
+      color: #008f11;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 10px;
+    }
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+    }
+    .toggle-label { color: #00cc33; font-size: 11px; }
+    .toggle {
+      position: relative;
+      width: 36px;
+      height: 18px;
+      cursor: pointer;
+    }
+    .toggle input { display: none; }
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: #111;
+      border: 1px solid rgba(0,255,65,0.2);
+      border-radius: 1px;
+      transition: 0.2s;
+    }
+    .toggle input:checked + .toggle-track {
+      background: rgba(0,255,65,0.15);
+      border-color: #00ff41;
+    }
+    .toggle-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      background: #005500;
+      border-radius: 1px;
+      transition: 0.2s;
+    }
+    .toggle input:checked ~ .toggle-thumb {
+      left: 20px;
+      background: #00ff41;
+      box-shadow: 0 0 6px rgba(0,255,65,0.4);
+    }
+    .sensitivity {
+      display: flex;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .sens-btn {
+      flex: 1;
+      padding: 6px;
+      background: #0a0a0a;
+      border: 1px solid rgba(0,255,65,0.15);
+      color: #008f11;
+      font-family: inherit;
+      font-size: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s;
+    }
+    .sens-btn:hover { border-color: rgba(0,255,65,0.3); color: #00cc33; }
+    .sens-btn.active {
+      background: rgba(0,255,65,0.1);
+      border-color: #00ff41;
+      color: #00ff41;
+    }
+    .footer {
+      padding: 12px 16px;
+      border-top: 1px solid rgba(0,255,65,0.08);
+      text-align: center;
+    }
+    .open-app {
+      display: inline-block;
+      padding: 8px 20px;
+      background: rgba(0,255,65,0.1);
+      border: 1px solid rgba(0,255,65,0.3);
+      color: #00ff41;
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: 0.15s;
+    }
+    .open-app:hover {
+      background: rgba(0,255,65,0.2);
+      box-shadow: 0 0 12px rgba(0,255,65,0.15);
+    }
+    .privacy-note {
+      font-size: 9px;
+      color: #005500;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+      <circle cx="16" cy="16" r="14" stroke="#00ff41" stroke-width="2" fill="none"/>
+      <path d="M10 16 L14 20 L22 12" stroke="#00ff41" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </svg>
+    <h1>ClearView</h1>
+    <span class="version">v1.0</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-value" id="stat-analyzed">0</div>
+      <div class="stat-label">Scanned</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="stat-flagged">0</div>
+      <div class="stat-label">Flagged</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="stat-rate">0%</div>
+      <div class="stat-label">Flag Rate</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Controls</div>
+    <div class="toggle-row">
+      <span class="toggle-label">Protection Active</span>
+      <label class="toggle">
+        <input type="checkbox" id="toggle-enabled" checked />
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <span class="toggle-label">Show Overlays</span>
+      <label class="toggle">
+        <input type="checkbox" id="toggle-overlays" checked />
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <span class="toggle-label">Highlight Propaganda</span>
+      <label class="toggle">
+        <input type="checkbox" id="toggle-propaganda" checked />
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Sensitivity</div>
+    <div class="sensitivity">
+      <button class="sens-btn" data-level="low">Low</button>
+      <button class="sens-btn active" data-level="balanced">Balanced</button>
+      <button class="sens-btn" data-level="high">High</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    <a class="open-app" href="http://localhost:5173" target="_blank">Open Full Dashboard →</a>
+    <div class="privacy-note">🔒 All analysis runs locally in your browser</div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

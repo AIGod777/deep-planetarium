@@ -1,0 +1,126 @@
+/* ClearView Extension — Feed Overlay Styles */
+
+/* === Badge === */
+.clearview-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 2px;
+  font-family: 'Consolas', 'JetBrains Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(8px);
+  border: 1px solid;
+}
+
+.clearview-badge--low {
+  background: rgba(0, 0, 0, 0.85);
+  border-color: rgba(0, 255, 65, 0.3);
+  color: #00ff41;
+}
+
+.clearview-badge--medium {
+  background: rgba(0, 0, 0, 0.9);
+  border-color: rgba(204, 255, 0, 0.4);
+  color: #ccff00;
+  box-shadow: 0 0 8px rgba(204, 255, 0, 0.15);
+}
+
+.clearview-badge--high {
+  background: rgba(0, 0, 0, 0.92);
+  border-color: rgba(255, 0, 64, 0.5);
+  color: #ff0040;
+  box-shadow: 0 0 12px rgba(255, 0, 64, 0.2);
+  animation: clearview-pulse 2s ease-in-out infinite;
+}
+
+.clearview-badge__icon {
+  font-size: 13px;
+}
+
+.clearview-badge__score {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* Expanded details on hover */
+.clearview-badge__expand {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 4px;
+  padding: 12px;
+  min-width: 220px;
+  background: rgba(0, 0, 0, 0.95);
+  border: 1px solid rgba(0, 255, 65, 0.2);
+  border-radius: 2px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+}
+
+.clearview-badge:hover .clearview-badge__expand {
+  display: block;
+}
+
+.clearview-badge__title {
+  font-weight: 700;
+  font-size: 12px;
+  color: #00ff41;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.clearview-badge__detail {
+  font-size: 10px;
+  color: #00cc33;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.1);
+}
+
+.clearview-badge__techniques {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.clearview-technique {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  padding: 2px 0;
+}
+
+.clearview-technique__name {
+  color: #00cc33;
+}
+
+.clearview-technique__count {
+  color: #008f11;
+  font-family: 'Consolas', monospace;
+}
+
+/* Post flagging borders */
+.clearview-flagged--high {
+  outline: 1px solid rgba(255, 0, 64, 0.25) !important;
+  outline-offset: -1px;
+}
+
+.clearview-flagged--medium {
+  outline: 1px solid rgba(204, 255, 0, 0.15) !important;
+  outline-offset: -1px;
+}
+
+/* Pulse animation */
+@keyframes clearview-pulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(255, 0, 64, 0.15); }
+  50% { box-shadow: 0 0 16px rgba(255, 0, 64, 0.3); }
+}
