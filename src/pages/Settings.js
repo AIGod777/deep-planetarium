@@ -120,8 +120,6 @@ export function renderSettings() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (evt) => {
-      const { importData } = require('../store.js');
-      // Dynamic import workaround
       import('../store.js').then(mod => { mod.importData(evt.target.result); renderSettings(); });
     };
     reader.readAsText(file);

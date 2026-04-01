@@ -105,6 +105,9 @@ function createMenu() {
         { label: 'RSS Monitor', accelerator: 'CmdOrCtrl+5', click: () => {
           mainWindow?.webContents.executeJavaScript('window.location.hash = "#rss"');
         }},
+        { label: 'Live Scanner', accelerator: 'CmdOrCtrl+6', click: () => {
+          mainWindow?.webContents.executeJavaScript('window.location.hash = "#live"');
+        }},
         { type: 'separator' },
         { role: 'reload' },
         { role: 'forceReload' },

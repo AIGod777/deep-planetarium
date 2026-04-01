@@ -194,7 +194,7 @@ function renderFeedContent(feeds, container) {
         feedTitle: feed.title,
         propaganda,
         bias,
-        riskScore: Math.round((propaganda.score * 0.6 + bias.overallBias * 0.4)),
+        riskScore: Math.round((propaganda.overallScore * 0.6 + bias.overallBias * 0.4)),
       });
     }
   }

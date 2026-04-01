@@ -14,8 +14,10 @@ export async function fetchFeed(url) {
   try {
     const res = await fetch(url, { mode: 'cors' });
     if (res.ok) xml = await res.text();
-  } catch {}
-  
+  } catch (err) {
+    console.warn('[ClearView RSS] Direct fetch failed for', url, err.message);
+  }
+
   // Fall back to CORS proxies
   if (!xml) {
     for (const proxy of CORS_PROXIES) {
@@ -25,7 +27,9 @@ export async function fetchFeed(url) {
           xml = await res.text();
           break;
         }
-      } catch {}
+      } catch (err) {
+        console.warn('[ClearView RSS] Proxy fetch failed:', proxy, err.message);
+      }
     }
   }
   

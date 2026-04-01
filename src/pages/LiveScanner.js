@@ -148,6 +148,8 @@ export function renderLiveScanner(container) {
 
 export function cleanupLiveScanner() {
   window.removeEventListener('message', handleScannerMessage);
+  scannerState.detections = [];
+  scannerState.active = false;
 }
 
 function handleScannerMessage(event) {
@@ -247,8 +249,10 @@ function launchScanner(url, platform, container) {
           }
           if (!script) {
             // Fallback to HTTP fetch (works in dev mode with Vite server)
-            const resp = await fetch('/src/utils/scanner-preload.js');
-            script = await resp.text();
+            try {
+              const resp = await fetch('/src/utils/scanner-preload.js');
+              if (resp.ok) script = await resp.text();
+            } catch {}
           }
           if (script) {
             webview.executeJavaScript(script);
@@ -343,28 +347,29 @@ function launchScanner(url, platform, container) {
         // Cross-origin — iframe loaded something (might be working via proxy)
         updateStatus('SCANNING', platformName);
       }
-    }, 4000);
+    }, 8000);
 
     iframe.addEventListener('load', () => {
       clearTimeout(loadTimeout);
       updateStatus('SCANNING', platformName);
 
-      // Try to inject scanner preload into the iframe
+      // Try to inject scanner preload into the iframe (same-origin only)
       try {
         const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
         if (iframeDoc && iframeDoc.body) {
           fetch('/src/utils/scanner-preload.js')
-            .then(r => r.text())
+            .then(r => { if (!r.ok) throw new Error('Not found'); return r.text(); })
             .then(script => {
               try {
                 const scriptEl = iframeDoc.createElement('script');
                 scriptEl.textContent = script;
                 iframeDoc.body.appendChild(scriptEl);
               } catch {}
-            });
+            })
+            .catch(() => {});
         }
       } catch {
-        // Cross-origin, can't inject — that's OK, extension handles it
+        // Cross-origin — can't inject; demo mode available as fallback
       }
     });
 
@@ -412,7 +417,7 @@ function updateStats(stats) {
 
 function addDetection(detection) {
   scannerState.detections.unshift(detection);
-  if (scannerState.detections.length > 50) scannerState.detections.pop();
+  if (scannerState.detections.length > 50) scannerState.detections.length = 50;
 
   const feedEl = document.getElementById('scanner-feed');
   if (!feedEl) return;
@@ -439,8 +444,8 @@ function addDetection(detection) {
 
   feedEl.insertBefore(item, feedEl.firstChild);
 
-  // Keep max 30 items in DOM
-  while (feedEl.children.length > 30) {
+  // Keep max 50 items in DOM
+  while (feedEl.children.length > 50) {
     feedEl.removeChild(feedEl.lastChild);
   }
 }
